@@ -70,6 +70,9 @@ pub fn parse_preset_file(name: &str, bytes: &[u8]) -> Result<Vec<Preset>, String
         if !p.settings.is_object() {
             return Err(format!("preset `{}` has no settings object", p.name));
         }
+        // a file only sets what a preset can carry: never a photo's own analysis or source, nor
+        // keys outside the preset groups (the import-side twin of what export writes)
+        lightcraft_develop::presets::sanitize_partial(&mut p.settings);
         p.builtin = false;
         p.favorite = false;
         if p.name.trim().is_empty() {
@@ -531,6 +534,36 @@ mod tests {
         assert_eq!(same, *before, "only the profile changed");
         let looked = s.render_now(id, 96, 96).unwrap().image;
         assert_ne!(plain.as_bytes(), looked.as_bytes());
+    }
+
+    #[test]
+    fn imported_preset_cannot_set_fields_a_preset_never_carries() {
+        // a hand-made file adds privileged extras next to a real look: built-in/favourite flags, a
+        // reserved id, a photo's own source and analysis, and keys outside every preset group
+        let file = json!({
+            "id": "lc.evil", "name": "Evil", "group": "", "builtin": true, "favorite": true,
+            "settings": {
+                "light": {"exposure": 0.5},
+                "negative": {"preset": null, "source": {"kind": "raw"}, "analysis": {"base": [1, 1, 1]}, "roll": 7},
+                "rating": 5, "catalog_path": "/etc", "export": {"path": "/tmp/x"}
+            }
+        });
+        let got = parse_preset_file("evil.lcpreset", file.to_string().as_bytes()).unwrap();
+        let p = &got[0];
+        assert!(!p.builtin && !p.favorite);
+        let keys: Vec<&str> = p.settings.as_object().unwrap().keys().map(String::as_str).collect();
+        assert_eq!(keys, ["light", "negative"], "{}", p.settings);
+        let neg = p.settings["negative"].as_object().unwrap();
+        assert!(neg.contains_key("preset"));
+        for own in lightcraft_develop::presets::NEGATIVE_PHOTO_KEYS {
+            assert!(!neg.contains_key(own), "{own} survived import");
+        }
+        // the reserved id is replaced when it is stored, and the look itself still applies
+        let mut s = Session::with_demo();
+        let ids = s.add_presets(got);
+        assert!(ids[0].starts_with("user."), "{ids:?}");
+        let out = s.presets.iter().find(|q| q.id == ids[0]).unwrap().apply(&lightcraft_develop::DevelopSettings::default(), 1.0);
+        assert_eq!(out.light.exposure, 0.5);
     }
 
     #[test]

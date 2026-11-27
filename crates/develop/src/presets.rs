@@ -124,6 +124,33 @@ impl SettingsGroup {
     }
 }
 
+/// Keys of the `negative` object that belong to one photo: its own analysis and how its file is
+/// read. They never travel in a copy, a sync or a preset.
+pub const NEGATIVE_PHOTO_KEYS: [&str; 7] = ["analysis", "auto_crop", "roll", "shared", "source", "source_gain", "crop_to"];
+
+/// Make a partial settings object from outside (an imported preset file) safe to store: keep only
+/// the keys a preset group can carry (the same ones [`extract_groups`] writes) and drop the
+/// photo-owned [`NEGATIVE_PHOTO_KEYS`]. A file can't set what our own presets never contain.
+/// Returns the dropped keys (`negative.source` for nested ones).
+pub fn sanitize_partial(v: &mut Value) -> Vec<String> {
+    let mut dropped = Vec::new();
+    let Some(o) = v.as_object_mut() else { return dropped };
+    let allowed = |k: &str| SettingsGroup::ALL.iter().any(|g| g.keys().contains(&k));
+    let unknown: Vec<String> = o.keys().filter(|k| !allowed(k)).cloned().collect();
+    for k in unknown {
+        o.remove(&k);
+        dropped.push(k);
+    }
+    if let Some(n) = o.get_mut("negative").and_then(Value::as_object_mut) {
+        for k in NEGATIVE_PHOTO_KEYS {
+            if n.remove(k).is_some() {
+                dropped.push(format!("negative.{k}"));
+            }
+        }
+    }
+    dropped
+}
+
 /// The subset of `s` covering `groups`, as a partial JSON object.
 pub fn extract_groups(s: &DevelopSettings, groups: &[SettingsGroup]) -> Value {
     let full = s.to_json();
@@ -140,7 +167,7 @@ pub fn extract_groups(s: &DevelopSettings, groups: &[SettingsGroup]) -> Value {
                 if *k == "negative"
                     && let Some(o) = v.as_object_mut()
                 {
-                    for own in ["analysis", "auto_crop", "roll", "shared", "source", "source_gain", "crop_to"] {
+                    for own in NEGATIVE_PHOTO_KEYS {
                         o.remove(own);
                     }
                     // the settings travel with the name of the preset they came from, or with none

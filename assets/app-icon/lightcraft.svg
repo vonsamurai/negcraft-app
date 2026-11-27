@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- NegCraft app icon: a 35 mm frame, half negative, half positive. Original artwork for this
+       fork (MIT OR Apache-2.0, LICENSE.txt). Flat shapes only, so any SVG renderer draws it. -->
+  <rect width="512" height="512" rx="112" fill="#15171c"/>
+  <rect x="0" y="112" width="512" height="288" fill="#c2622b"/>
+  <rect x="26" y="124" width="40" height="26" rx="7" fill="#15171c"/>
+  <rect x="96" y="124" width="40" height="26" rx="7" fill="#15171c"/>
+  <rect x="166" y="124" width="40" height="26" rx="7" fill="#15171c"/>
+  <rect x="236" y="124" width="40" height="26" rx="7" fill="#15171c"/>
+  <rect x="306" y="124" width="40" height="26" rx="7" fill="#15171c"/>
+  <rect x="376" y="124" width="40" height="26" rx="7" fill="#15171c"/>
+  <rect x="446" y="124" width="40" height="26" rx="7" fill="#15171c"/>
+  <rect x="26" y="362" width="40" height="26" rx="7" fill="#15171c"/>
+  <rect x="96" y="362" width="40" height="26" rx="7" fill="#15171c"/>
+  <rect x="166" y="362" width="40" height="26" rx="7" fill="#15171c"/>
+  <rect x="236" y="362" width="40" height="26" rx="7" fill="#15171c"/>
+  <rect x="306" y="362" width="40" height="26" rx="7" fill="#15171c"/>
+  <rect x="376" y="362" width="40" height="26" rx="7" fill="#15171c"/>
+  <rect x="446" y="362" width="40" height="26" rx="7" fill="#15171c"/>
+  <rect x="96" y="166" width="320" height="180" fill="#f2ead8"/>
+  <circle cx="338" cy="222" r="30" fill="#e8a13a"/>
+  <polygon points="96,346 215,250 285,305 335,268 416,346" fill="#34445a"/>
+  <polygon points="96,166 296,166 224,346 96,346" fill="#4a2410"/>
+  <polygon points="96,346 215,250 251.1,278.3 224,346" fill="#e9c9a0"/>
+  <rect x="96" y="166" width="320" height="180" fill="none" stroke="#15171c" stroke-width="6"/>
+</svg>

@@ -1,0 +1,14 @@
+NegCraft app icon (lightcraft.svg and every file derived from it in this directory:
+lightcraft-small.svg, lightcraft-1024.png, lightcraft-macos-512.png, lightcraft.icns,
+lightcraft.ico, hicolor/). The file names are kept from LightCraft; the artwork is not
+LightCraft's.
+
+Original artwork made for NegCraft by its contributors (no third-party material). Licensed like
+the rest of the repository, under either of
+
+  * Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+  * MIT license (https://opensource.org/licenses/MIT)
+
+at your option.
+
+Regenerate the derived files with packaging/icons.sh.

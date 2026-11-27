@@ -1,0 +1,14 @@
+[package]
+name = "negcraft"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "NegCraft: standalone film negative converter (LightCraft engine)"
+
+[lints]
+workspace = true
+
+[dependencies]
+lightcraft = { path = "../lightcraft" }
+eframe = { workspace = true }
